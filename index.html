@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>水やりカレンダー | Watering Calendar</title>
+  <meta name="description" content="植物の水やり管理を簡単に。気温データ連携で最適な水やりタイミングをサポートします。" />
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f1117" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="水やり" />
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="src/style.css" />
+</head>
+
+<body>
+  <div id="app">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <div class="logo">
+          <span class="logo-icon">🌿</span>
+          <h1>水やりカレンダー</h1>
+        </div>
+      </div>
+      <div class="header-right">
+        <div id="weather-widget" class="weather-widget">
+          <span class="weather-loading">天気データを取得中...</span>
+        </div>
+        <button id="btn-settings" class="btn-icon" title="設定">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+            <path
+              d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M16.36 16.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M16.36 7.64l1.42-1.42" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Weather Advice Banner -->
+    <div id="weather-advice" class="weather-advice hidden"></div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <div class="dashboard-header">
+        <h2 class="section-title">マイプランツ</h2>
+        <button id="btn-add-plant" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          植物を追加
+        </button>
+      </div>
+
+      <div id="plant-grid" class="plant-grid">
+        <!-- Plant cards rendered here -->
+      </div>
+
+      <div id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">🌱</div>
+        <h3>まだ植物が登録されていません</h3>
+        <p>「植物を追加」ボタンから最初の植物を登録しましょう！</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Plant Add/Edit Modal -->
+  <div id="plant-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">植物を追加</h2>
+        <button class="btn-close" data-close-modal="plant-modal">&times;</button>
+      </div>
+      <form id="plant-form" class="modal-body">
+        <div class="form-group">
+          <label for="plant-image-input" class="image-upload-area" id="image-upload-area">
+            <img id="plant-image-preview" class="image-preview hidden" alt="プレビュー" />
+            <div id="image-upload-placeholder" class="image-upload-placeholder">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+              <span>写真をアップロード</span>
+            </div>
+            <input type="file" id="plant-image-input" accept="image/*" hidden />
+          </label>
+        </div>
+        <div class="form-group">
+          <label for="plant-name">植物の名前 <span class="required">*</span></label>
+          <input type="text" id="plant-name" placeholder="例: モンステラ" required />
+        </div>
+        <div class="form-group">
+          <label for="plant-type">種類</label>
+          <select id="plant-type">
+            <option value="">選択してください</option>
+            <option value="観葉植物">🌿 観葉植物</option>
+            <option value="多肉植物">🌵 多肉植物</option>
+            <option value="ハーブ">🌿 ハーブ</option>
+            <option value="花">🌸 花</option>
+            <option value="野菜">🥬 野菜</option>
+            <option value="その他">🪴 その他</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="plant-purchase-date">購入日</label>
+          <input type="date" id="plant-purchase-date" />
+        </div>
+        <div class="form-group">
+          <label for="plant-memo">メモ</label>
+          <textarea id="plant-memo" rows="3" placeholder="育て方のコツなど..."></textarea>
+        </div>
+        <input type="hidden" id="plant-id" />
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="plant-modal">キャンセル</button>
+          <button type="submit" class="btn-primary" id="btn-save-plant">保存</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="history-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="history-modal-title">水やり履歴</h2>
+        <button class="btn-close" data-close-modal="history-modal">&times;</button>
+      </div>
+      <div class="modal-body" id="history-content">
+        <!-- History items rendered here -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-overlay hidden">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>設定</h2>
+        <button class="btn-close" data-close-modal="settings-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="settings-location">住所（市区町村）</label>
+          <input type="text" id="settings-location" placeholder="例: 東京都渋谷区" />
+          <p class="form-hint">天気データ取得用の住所を入力してください（Open-Meteo APIを使用・無料・APIキー不要）</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close-modal="settings-modal">キャンセル</button>
+          <button type="button" class="btn-primary" id="btn-save-settings">保存</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-overlay hidden">
+    <div class="modal modal-confirm">
+      <div class="modal-header">
+        <h2>確認</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">本当に削除しますか？</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" data-close-modal="confirm-modal">キャンセル</button>
+        <button type="button" class="btn-danger" id="btn-confirm-ok">削除</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script type="module" src="src/main.js"></script>
+  <script>
+    // Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then(reg => console.log('SW registered:', reg.scope))
+          .catch(err => console.log('SW registration failed:', err));
+      });
+    }
+  </script>
+</body>
+
+</html>

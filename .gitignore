@@ -1,0 +1,5 @@
+# macOS app build artifacts
+macos-app/WateringCalendar.app/Contents/MacOS/WateringCalendar
+macos-app/WateringCalendar.app/Contents/Resources/
+macos-app/AppIcon.iconset/
+.DS_Store
